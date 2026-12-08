@@ -4884,5 +4884,225 @@ showProfile=function(){
 $('hav').onclick=$('hnm').onclick=showProfile;
 })();
 </script>
+<!-- ===== БЕТА v2: страница висит на экране + «Новое оформление приложения». Вставьте в САМЫЙ КОНЕЦ index.html, прямо перед </body> — ПОСЛЕ блока xinh_beta_profile и ДО блока xinh_landai_full. ===== -->
+<style>
+/* ---------- бета-страница «висит» над приложением ---------- */
+#modal.pin{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;align-items:flex-end;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
+#modal.pin .card{pointer-events:auto;max-height:52vh;max-width:460px;box-shadow:0 14px 50px rgba(0,0,0,.55),0 0 0 1px var(--ac)}
+
+/* ---------- НОВОЕ ОФОРМЛЕНИЕ (nova): плоско, без стекла, нижняя панель, пузыри с хвостиками ---------- */
+html[data-ui=nova]{--glow:none;--blur:none;--gs:0 0 0 0 transparent;--shade:rgba(0,0,0,.55);
+ --gl:color-mix(in srgb,var(--tx) 7%,var(--bg));--gl2:color-mix(in srgb,var(--tx) 13%,var(--bg));--gb:color-mix(in srgb,var(--tx) 10%,transparent)}
+html[data-ui=nova][data-mode=dark]{--bg:#0d0f13;--p:#14171c;--p2:#1b1f26}
+html[data-ui=nova][data-mode=light]{--bg:#eef1f5;--p:#fff;--p2:#e6eaf0}
+html[data-ui=nova] body{background:var(--bg);font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html[data-ui=nova] body::before,html[data-ui=nova] body::after{display:none}
+html[data-ui=nova] .logo{text-shadow:none;letter-spacing:.14em}
+
+/* списки и аватарки */
+html[data-ui=nova] .top{margin:0;border-radius:0;border-width:0 0 1px;padding:12px 14px}
+html[data-ui=nova] #list{padding:4px 8px}
+html[data-ui=nova] .u{border-radius:14px;margin:1px 0;padding:10px 12px}
+html[data-ui=nova] .u:hover,html[data-ui=nova] .u.on{background:var(--gl2);box-shadow:none}
+html[data-ui=nova] .av{border-radius:34%;border:0;box-shadow:none;background:color-mix(in srgb,var(--ac) 24%,var(--p2));color:var(--act)}
+html[data-ui=nova] .badge{border-radius:6px;background:transparent}
+html[data-ui=nova] .dot{box-shadow:none}
+html[data-ui=nova] #search{border-radius:14px;background:var(--gl2);border:0}
+
+/* нижняя панель вкладок */
+html[data-ui=nova] .tabs2{order:9;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-radius:0;border-width:1px 0 0;background:var(--p);gap:8px}
+html[data-ui=nova] .tabs2 button{border-radius:14px;padding:10px 6px}
+html[data-ui=nova] #cats button{border-radius:10px}
+
+/* шапка чата и поле ввода */
+html[data-ui=nova] #head{margin:0;border-radius:0;border-width:0 0 1px;background:var(--p)}
+html[data-ui=nova] #pin,html[data-ui=nova] #rbar,html[data-ui=nova] #mbar{margin:0;border-radius:0;border-width:0 0 1px}
+html[data-ui=nova] #form{margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-radius:0;border-width:1px 0 0;background:var(--p);gap:6px}
+html[data-ui=nova] #form #txt{background:var(--gl2);border-radius:20px;padding:10px 14px}
+html[data-ui=nova] #chbar,html[data-ui=nova] #botbar{margin:8px 12px calc(10px + env(safe-area-inset-bottom))}
+
+/* сообщения */
+html[data-ui=nova] .m{border-radius:18px 18px 18px 5px;border:0;background:var(--gl2);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;max-width:82%}
+html[data-ui=nova] .m::after{display:none}
+html[data-ui=nova] .m.me{border-radius:18px 18px 5px 18px;background:color-mix(in srgb,var(--ac) 72%,#000);color:#fff;box-shadow:none}
+html[data-ui=nova] .m.me time,html[data-ui=nova] .m.me .who{color:rgba(255,255,255,.72)}
+html[data-ui=nova] .m.me a,html[data-ui=nova] .m.me .dt{color:#fff}
+html[data-ui=nova] .m.st,html[data-ui=nova] .m.vn{background:none}
+html[data-ui=nova] .dsep span{border:0;background:var(--gl2)}
+
+/* кнопки, поля, окна */
+html[data-ui=nova] button{box-shadow:none}
+html[data-ui=nova] button:hover,html[data-ui=nova] button:focus-visible{box-shadow:none;background:var(--gl2)}
+html[data-ui=nova] button.solid,html[data-ui=nova] #bNew{background:var(--ac);border-color:var(--ac);color:#000;box-shadow:none}
+html[data-ui=nova] button.solid:hover,html[data-ui=nova] #bNew:hover{background:color-mix(in srgb,var(--ac) 82%,#fff);color:#000}
+html[data-ui=nova] input,html[data-ui=nova] select{border-radius:12px;border-color:transparent;background:var(--gl2)}
+html[data-ui=nova] input:focus,html[data-ui=nova] select:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 55%,transparent)}
+html[data-ui=nova] .card{border-radius:22px;background:var(--p);border:1px solid var(--gb);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+html[data-ui=nova] .srow{border-radius:14px;background:var(--gl);border-color:transparent}
+html[data-ui=nova] .toast{border-radius:16px;background:var(--p)}
+html[data-ui=nova] input.tg{border-radius:999px}
+</style>
+<script>
+(()=>{
+const R={bp_design:'Новое оформление приложения',bp_design_d:'Плоский стиль без стекла: нижняя панель вкладок, квадратные аватарки, пузыри с хвостиками.',
+ bp_pin_note:'Эта страница висит поверх приложения и не закрывается нажатием снаружи. Закройте её кнопкой «Закрыть».'};
+const E={bp_design:'New app design',bp_design_d:'Flat style without glass: bottom tab bar, squircle avatars, bubbles with tails.',
+ bp_pin_note:'This page floats over the app and does not close when you tap outside. Close it with the Close button.'};
+Object.assign(I18.ru,R);Object.assign(I18.en,E);
+['nr','be','bg','sr'].forEach(l=>{if(I18[l])Object.assign(I18[l],R)});
+['vi','zh','ja','de','fr'].forEach(l=>{if(I18[l])Object.assign(I18[l],E)});
+
+/* бета-страница не закрывается кликом снаружи и не мешает приложению под ней */
+const _g=goPage;
+goPage=function(k){const r=_g.apply(this,arguments);$('modal').classList.toggle('pin',k==='beta');return r};
+
+/* новое оформление */
+function applyUI(){document.documentElement.dataset.ui=S.betaDesign?'nova':''}
+const _aa=applyAll;applyAll=function(){const r=_aa.apply(this,arguments);applyUI();return r};
+applyUI();
+
+/* тумблер на бета-странице */
+const _b=BLD.beta;
+BLD.beta=()=>{_b();const pg=$('pg-beta'),c=H('input',{type:'checkbox',className:'tg',checked:!!S.betaDesign});
+ c.onchange=()=>{S.betaDesign=c.checked;save();applyUI()};
+ pg.prepend(H('div',{className:'lbl',textContent:t('bp_pin_note')}),
+  H('label',{className:'srow'},H('span',{style:'flex:1',textContent:t('bp_design')}),c),
+  H('div',{className:'lbl',textContent:t('bp_design_d')}))};
+})();
+</script>
+<!-- ===== ПОЛНЫЙ НОВЫЙ ЛАНДАЙСКИЙ ПЕРЕВОД (xx). Вставьте в САМЫЙ КОНЕЦ index.html, прямо перед </body> — ПОСЛЕ всех остальных блоков (в т.ч. после xinh_beta_v2). ===== -->
+<script>
+(()=>{
+const XX={
+/* вход и регистрация */
+login_t:'Te ha nai',reg_t:'Xo te ha nai',email:'Za ƀai',pass:'Mҽnh (ka 6 ki nọi)',pass2:'Na nan mҽnh',name:'Noi ƀai',
+signin:'Te ha nai',signup:'Xa hạc‘anh pailan',to_reg:'Ƀạn tatýthěan pailan? Xo te ha nai',to_login:'Tatýthěan loi pailan? Te ha nai',out:'Ƀai te',
+search:'Đadán ka noi ƀai hày za ƀai',msg:'Ưngh xept',send:'→',pick:'Mươiđynh trạ̉roen, ƀan zái kҽ hịch za plan.',
+nochat:'Ưngh xeptxão ha lõan. Xệđynh tatlaimongot.',nousers:'Lan ha lõan. Ԏm tynhđynh anthémxão, ƀan zái xo te ha nai.',
+service:'xervix',svc_acc:'ho hanh pailan',settings:'Ƀai xa tứng',theme:'Xoi crantọn',dark:'Athĩen',light:'Zi lan ğǎo',accent:'Dẽan ả nẽon',
+lang:'Ư tãou̇',close:'Xotaianh',red:'Toi dẽan',blue:'Xoi dẽan',green:'Nhỏ dẽan',yellow:'Rái dẽan',purple:'Clai dẽan',
+e_fill:'Ganh‘anhđynh za ƀai ý mҽnh ka 6 ki nọi.',e_name:'Ganh‘anhđynh noi ƀai.',e_match:'Mҽnhxão ƀạn ư ậng.',
+created:'Pailan xa hạc‘anh‘hinh. Ngu đụ̉ailan za ƀai hày te ha nai.',notsent:'Ƀạn ha pai: ',
+username:'noi ƀai ả xon đҽr',notif:'Xi zyngh đon ưngh xeptxão',ntext:'Hả san ha nai tói xi zyngh',newmsg:'Sai ưngh xept',chats:'Zailanxão',contacts:'Trạ̉roenxão',
+newroom:'Sai xom pҽ̣t hày ԏiĕu̇',group:'Xom pҽ̣t',channel:'Ԏiĕu̇',rtitle:'Noi ƀai',members:'Zilanxão (xa trạ̉roenxão)',create:'Xa hạc‘anh',
+rename:'Co an noi ƀai trạ̉roen',addc:'Rảlang tói trạ̉roenxão',delc:'Chủ xa trạ̉roenxão',addby:'Rảlang ƀại @username',imp:'Ҽmporch xa zom hập',
+noimp:'Ҽmporch ả trạ̉roenxão xo ha lhản xata Chrome tói Android.',nf:'Xon đҽr ƀạn zảnhinh.',alias:'Noi ƀai ả trạ̉roen (liitenhạp xata lǎm)',
+e_title:'Ganh‘anhđynh noi ƀai.',imported:'Rảlang‘hinh trạ̉roenxão: ',nocont:'Trạ̉roenxão ha lõan.',share:'Yi prahan ling',
+reply:'Au̇anh',fwdb:'Xagai',fwdto:'Xagai cinh…',copy:'Xaƀịt',pin:'Hau̇ dcan',unpin:'Anhau̇ dcan',delme:'Chủ tói nha',delall:'Chủ tói amơu̇',
+readat:'Xai ԏ̃ĕm‘hinh: ',notread:'Xoprátọm ƀạn xai ԏ̃ĕm nong',role_owner:'zãҽlan',role_admin:'đaihaimailan',mkadm:'Đalatên đaihaimailan',rmadm:'Ŏu̇ tenhh đaihaimailan',
+copied:'Ling xaƀịt‘hinh.',e_join:'Ling ƀạn đoxtâch.',conf_t:'Ngu đụ̉ailan za ƀai',
+conf_txt:'Mlãi ha pai‘hinh ưngh xept tói {e}. Tǒmđynh ý ngu đụ̉ailan, tọch te ha nai.',conf_h:'Ưngh xept ƀạn tãm‘hinh? Ğo fáiđynh Ƀԏi hҽp.',
+e_user:'Noi ƀai: 3-20 ki nọi, latĩĕn, ğa hai ý _.',e_taken:'Noi ƀai zinh na minh.',g_none:'Xgóiham ƀạn toi‘anh',g_m:'Ỵ́ngh',g_f:'Zanh',g_o:'Ƀạn nhái',
+birth:'Đan cạn gaiziẹt',region:'Nigtỹa',hide_seen:'Qõanh im ả polaihan',plink:'Ling tói profíl',save:'Cxang tĩem',saved:'Cxang tĩem‘hinh',
+online:'tói zơng',recent:'lyen ƀạn zacôtưnh',seen:'lyen ',e_big:'Fail o ỹĕn to qan.',e_mic:'Mha za hoi tói ƀay ƀảu.',
+today:'Đan tách',yday:'Đan lyen',dbyday:'Ƀa đan lyen',call:'Amơu̇',cgroups:'Xom pҽ̣txão',cbots:'Zĩo xoixão',cchannels:'Ԏiĕu̇xão',
+pubq:'Er zãotơngh (ƀại @username)',prot:'An toán ả contҽ̀nt',protd:'Zung vui ả xagai, xaƀịt ý cxang tĩem',rset:'Ƀai xa tứng',
+reactions:'Za hoi ọt rakaxão',sall:'Mươi amơu̇',snone:'Ŏu̇ tenhh amơu̇',rusern:'noi ƀai',e_ruser:'Noi ƀai: 3-30 ki nọi, latĩĕn, ğa hai ý _.',e_rtaken:'@username zinh na minh.',
+rg0:'Emou̇ƹai ý lanzĩenxão',rg1:'Dgҽxtxão',rg2:'Zo ƀanãoxão ý ƀeixão',rg3:'Qaí zinghxão ý zing',rg4:'Crungxão ý qŭi',
+
+/* настройки */
+edit:'Xu thynh',cancel:'Ca honh',ok:'Lanh hõa',s_profile:'Profíl',s_accounts:'Pailanxão',s_folders:'Lo pa xạtxão',s_sessions:'Mu tạchxão',
+s_notif:'Xi zynghxão ý hãŏ nga hão',s_privacy:'Clan toán',s_loc:'Loqȧling',s_currency:'Moi hana xoi',s_about:'Đon lakângxạrai',
+addacc:'Rảlang pailan',addfolder:'Xa hạc‘anh lo pa xạt',editfolder:'Lo pa xạt',fname:'Noi ƀai ả lo pa xạt',endothers:'Haƀai amơu̇ cɐm ưt mu tạchxão',
+thisdev:'zinh mhinh',endsess:'Haƀai',sess_end:'Zinh mu tạch haƀai‘hinh tói ƀạn nhái mhinh.',
+n_dm:'Zãotơngh ọt zailanxão',n_gr:'Xom pҽ̣txão',n_ch:'Ԏiĕu̇xão',snd_on:'Hãŏ nga hão ả ưngh xeptxão',snd_sent:'Hãŏ nga hão ả ha pain',vib:'Vai nghỏ typhãe',
+snd_test:'Vu hão‘anh hãŏ nga hão',sn_glass:'Ơ hanãҽ',sn_pop:'Hapa thynh',sn_chime:'Ƀlai hanam',
+mycolors:'Moi dẽanxão',savecolor:'Cxang tĩem dẽan',about_ph:'Ƀái xacrũan',addmusic:'Ƀangxarẽo tói profíl',
+pv_email:'Za ƀai',pv_emailnote:'Liitenhạp xata lǎm',pv_blocked:'Haxan‘anh ọt xon đҽrxão',pv_none:'Ĩĕm.',unblock:'Ƀạn haxan‘anh',block:'Haxan‘anh',
+pv_pass:'Za ƹải ả lakângxạrai',pass_on:'Za ƹải tacl͜ȃ',pass_off:'Za ƹải ƀạn taclai',setpass:'Xa soi za ƹải',changepass:'Xu thynh za ƹải',disablepass:'Ƀạn taclai',
+la0:'Zԏn tǒi',la1:'Pram 1 ưi',la5:'Pram 5 ưi',la60:'Pram 1 thịt',
+pv_cloud:'Mҽnh ả qŭ ğaơ',cloud_on:'Tu hanh tói te ha nai tói amơu̇ mhinh',cloud_off:'Ƀạn xa soi',setcloud:'Xa soi mҽnh ả qŭ ğaơ',changecloud:'Xu thynh mҽnh ả qŭ ğaơ',removecloud:'Chủ mҽnh ả qŭ ğaơ',
+pv_chatpw:'Mҽnh ả zailanxão',lockchat:'Mҽnh tói zailan',unlockchat:'Ŏu̇ tenhh mҽnh ka zailan',pv_auto:'Đanh chủ ưngh xeptxão',off:'Ƀạn taclai',
+u_day:'đan',u_week:'hon',u_month:'ƀây',u_year:'xĩen',
+pv_vis:'Zàinom liitenhạp',pv_seen:'Hanađãu polaihan',pv_photo:'Ahưnxão ả profíl',pv_about:'Ƀái xacrũan',pv_birthday:'Đan cạn gaiziẹt',pv_music:'Ƀangxarẽo tói profíl',
+pv_fwd:'Xagai ả ưngh xeptxão (vai zai tói moi profíl)',v_all:'Amơu̇',v_contacts:'Trạ̉roenxão',v_nobody:'Ḩỏi ƀịt',exc_deny:'Ƀạn nhái: zàinom ƀạn liitèn',exc_allow:'Ƀạn nhái: zàinom ýngh liitèn',
+pv_incoming:'Tãm ọt ưngh xeptxão',in_all:'Ka amơu̇',in_contacts:'Xata ka trạ̉roenxão',in_paid:'Qa hana xoi',in_price:'Đoi sam ả ưngh xept',
+pv_invites:'Ԏm tynhải tói xom pҽ̣txão ý ԏiĕu̇xão',inv_all:'Amơu̇',inv_contacts:'Trạ̉roenxão',inv_link:'Xata ƀại ling hày @',
+enterpass:'Ganh‘anhđynh za ƹải',wrongpass:'Mҽnh ƀạn xũoi gĩou̇. Na nanđynh',newpass:'Sai mҽnh (ka 4 ki nọi)',repeatpass:'Na nan mҽnh',pass_short:'Ka 4 ki nọi.',
+enterpass_cloud:'Ganh‘anhđynh mҽnh ả qŭ ğaơ',enterpass_chat:'Mҽnh tói zailan',
+e_blocked:'Ha pain ả ưngh xeptxão tói zinh xon đҽr ƀạn ƀái.',e_contacts:'Zinh xon đҽr tãm xata ka trạ̉roenxão.',e_funds:'Ƀạn zang zai Ỻ tói ha dòm ọt ưngh xept.',
+cur_bal:'Ƀalans',cur_buy:'Rảlang hana xoi',cur_code:'Za ƹải ả rảlang',cur_redeem:'Tacl͜ȃ za ƹải',cur_ok:'Rảlang‘hinh. Ƀalans:',
+e_code:'Za ƹải ƀạn xũoi gĩou̇ hày loi xon đҽr‘hinh.',
+cur_note:'Ha dòm qa đu ca mái ƀạn xo ha lhản. Hana xoi rảlang qa za ƹảixão. Ha dòm ọt ưngh xept: Ỻ ka ha pai lan tói tãm lan.',
+ab_ver:'Pẽnh',ab1:'XINH ҽ̆ xervix zailan: zãotơngh ọt zailanxão, xom pҽ̣txão, ԏiĕu̇xão, failxão, ahưnxão, vidẹo, hãŏ ọt ưngh xeptxão, rakaxão, trạ̉roenxão.',
+ab2:'Ha ym: dạta ý failxão lyi tói Supabase. Failxão ka 25 MB lyi tói zung ling.',
+ab3:'An toán: za ƹải ý mҽnhxão ả zailanxão dcai hõa tói zinh mhinh. Mҽnh ả qŭ ğaơ ko fái xervҽr tói te ha nai. Ƀạn xon đҽranh xifra ka cò kanh hụ̉ ƀay.',
+ab4:'Ƀái ả brauzer: ƀạn ƀái zung vui ahưn ả ҽ phem ý tãm xi zyngh pram xotaianh lakângxạrai.',
+ab5:'Ƀai xa tứng ả lakângxạrai cxang tĩem tói mhinh. Clan toán ý profíl cxang tĩem tói pailan.',
+s_stickers:'Patxão ý haxangaixão',stk_packs:'Congxão ả patxão',emo_packs:'Congxão ả haxangaixão',newpack_s:'Xa hạc‘anh cong ả patxão',newpack_e:'Xa hạc‘anh cong ả haxangaixão',
+packname:'Noi ƀai ả cong',delpack:'Chủ kánh kõa cong?',delstk:'Chủ zinh pat?',addstk:'Rảlang ahưnxão',
+stk_hint:'Ho zãu tói ahưn, ƀan zái chủ ka cong. Pat ha pai qa hy tưnh 🖼 cạtr haƀam ả ganh.',official:'Rҽ hạch',
+
+/* облако, чаты, группы */
+cloud:'Qŭ ğaơ',cloud_sub:'Zãotơngh ọt ha ym: ưngh xeptxão, failxão ý nọtxão',tocloud:'Tói qŭ ğaơ',verified:'Ngu đụ̉ailan ọt pailan',
+delchat:'Chủ zailan',delchat_me:'Chủ tói nha',delchat_all:'Chủ tói amơu̇',delchat_conf:'Chủ za plan tói dõan lan? Ƀạn ƀái xu thynh.',
+sec_media:'Moizan',sec_voice:'Hãŏ ọt ưngh xeptxão',sec_links:'Lingxão',sec_common:'Zuaq xom pҽ̣txão',sec_empty:'An toi ĩĕm.',
+rs_menu_ch:'Ƀai xa tứng ả ԏiĕu̇',rs_menu_gr:'Ƀai xa tứng ả xom pҽ̣t',
+rs_type:'Taip',rs_disc:'Za plan',rs_react:'Rakaxão',rs_admins:'Đaihaimailanxão',rs_subs:'Đạng cí lanxão',rs_bans:'Nhao ọt cong',rs_del:'Chủ',rs_hist:'Cam đoa̚c ả zailan',rs_members:'Zilanxão',rs_perms:'Za hoixão',
+comments:'Kọmẹntxão',cmt_ph:'Kọmẹnt',cmt_on:'Tacl͜ȃ kọmẹntxão',cmt_off:'Ƀạn taclai kọmẹntxão',disc_on:'Kọmẹntxão cạtr ha pain',
+disc_hint:'Nẹp tacl͜ȃ, hy tưnh ả kọmẹnt hả san tói ha pain. Ƀạn taclai ƀái tói zãotơngh ọt ha pain.',
+hist_on:'Sai zilanxão liitèn cam đoa̚c ả zailan',adm_add:'Rảlang đaihaimailan',members_add:'Rảlang zilanxão',ban_add:'Rảlang tói nhao ọt cong',bans_none:'Nhao ọt cong ĩĕm.',
+unban:'Ŏu̇ tenhh',kick_conf:'Chủ ka zilanxão?',ban_conf:'Zung vui zinh xon đҽr?',
+my_tag:'Moi tẹg tói zinh xom pҽ̣t',tag_ph:'tẹg (ka 24 ki nọi)',perm_send:'Zilanxão ƀái xệ ưngh xeptxão',perm_media:'Zilanxão ƀái ha pai ahưnxão ý vidẹo',
+perm_invite:'Zilanxão ƀái ԏm tynh ƀạn nhái',perm_pin:'Zilanxão ƀái hau̇ dcan ưngh xeptxão',perm_tag:'Zilanxão ƀái xu thynh tẹg',
+perm_price:'Đoi sam ả ưngh xept ka zilan, Ỻ (0 — ƀạn ha dòm ọt)',del_room:'Chủ ýngh',del_room_conf:'Chủ ýngh qa kánh kõa ưngh xeptxão?',added:'Rảlang‘hinh: ',
+only_owner:'Zinh ƀai xa tứng xata tói zãҽlan.',e_no_media:'Tói zinh xom pҽ̣t zilanxão ƀạn ƀái ha pai ahưnxão ý vidẹo.',e_banned:'Lǎm zung vui te ha nai.',
+e_music:'Cau̇ audio fail: MP3, WAV, OGG, M4A, AAC hày FLAC. Vidẹo (MP4) ƀạn ƀái.',uploadmusic:'Ao ngԏa fail',pickmusic:'Mươi ka zailanxão',musicpick_t:'Ƀangxarẽo ka moi zailanxão',
+album_max:'Ka 9 moizan tói 1 ưngh xept.',net_conn:'ra‘hưҽn…',net_upd:'cam ƀữy…',
+
+/* истории */
+st_new:'Sai ha pain',st_pick:'Mươi ahưn hày vidẹo',st_text:'Ha nai tói ha pain',st_cap:'Đến hap tyɐn ả ha pain',st_music:'Ƀangxarẽo',st_dur:'Liitenhạp tói ƀạn nhái',
+st_prof:'Hả san tói profíl (lyi pram im)',st_pub:'Ha pai',st_my:'Moi',st_stories:'Ha painxão',st_del:'Chủ zinh ha pain?',st_h:'thịt',
+st_nomedia:'Mươiđynh ahưn hày vidẹo.',st_noaud:'Cau̇ audio fail.',st_inprof:'Tói profíl',st_myst:'Moi ha painxão',st_uploadmus:'Fail',st_pickmus:'Ka zailanxão',
+sub:'Đạng cí',join:'Te ha nai',mute:'Ƀạn hãŏ nga hão',unmute:'Hãŏ nga hão',unsub:'Ƀạn đạng cí',leave:'Ƀai te ka xom pҽ̣t',
+unsub_conf:'Ƀạn đạng cí ka ԏiĕu̇?',leave_conf:'Ƀai te ka xom pҽ̣t?',owner_leave:'Zãҽlan ƀạn ƀái ƀai te. Chủ zailan tói ƀai xa tứng.',
+ri_edit:'Xu thynh noi ƀai, đến hap tyɐn, ahưn',ri_desc:'Đến hap tyɐn',ri_rmav:'Ŏu̇ tenhh ahưn',room_nf:'Ƀạn zảnhinh.',
+bd_tom:'Đan soi: đan cạn gaiziẹt ả «{n}»!',bd_today:'Đan tách: đan cạn gaiziẹt ả «{n}».',
+st_typing:'xệ‘hưҽn',st_voice:'cxang tĩem‘hưҽn hãŏ',st_choose:'mươi‘hưҽn moizan',st_upload:'ha pai‘hưҽn moizan',
+mu_t:'Ƀangxarẽo',mu_title:'Noi ƀai',mu_artist:'Alang choi (ƀạn xu tói)',mu_cover:'Ahưn',mu_rm:'Ŏu̇ tenhh ahưn',mu_send:'Ha pai',
+
+/* воспоминания, обои, свайпы */
+mem:'Manxão',mem_chat:'Manxão ả zailan',mem_msgs:'ưngh xeptxão',mem_days:'đanxão',mem_voice:'hãŏ ọt',mem_media:'Ahưnxão ý vidẹo',mem_best:'Xa crủan shic mic',
+mem_day:'Nai dcan ọt đan',mem_top:'Dcan anh za plan qa',mem_rx:'Laoanh ọt rakaxão',mem_music:'Ƀangxarẽo ả ƀây',mem_empty:'Tói zinh ƀây ha lõan man.',
+wp_t:'Fon ả zailanxão',wp_set:'Mươi fon',wp_rm:'Ŏu̇ tenhh kánh kõa fon',wp_chat:'Fon ả zinh zailan',wp_rm_chat:'Ŏu̇ tenhh fon ả zailan',wp_zoom:'Trip',wp_dim:'Athĩen',
+wp_err:'Ƀạn tǒm ahưn.',wp_title:'Kạdr ả fon',wp_hint:'Tgu ahưn, ƀan zái mươi liitenhạp ọt lão.',
+sw_arch:'Tói arxịv',sw_unarch:'Ka arxịv',sw_unread:'Ƀạn xai ԏ̃ĕm',sw_read:'Xai ԏ̃ĕm',sw_pin:'Hau̇ dcan',sw_unpin:'Anhau̇ dcan',sw_mute:'Ƀạn hãŏ nga hão',sw_unmute:'Hãŏ nga hão',
+sw_clear:'Cԏi',sw_del:'Chủ',sw_arch_t:'Arxịv',sw_back:'Heҽn tói zailanxão',sw_clr_conf:'Cԏi cam đoa̚c tói nha? Ƀạn nhái zilanxão cap ưngh xeptxão.',
+wd0:'Dáiđan',wd1:'Tatlaiđan',wd2:'Dõanđan',wd3:'Ԏđan',wd4:'Đụ̉onđan',wd5:'T‘ălqanđan',wd6:'Ạ̃uđan',
+
+/* регистрация, запись, выбор медиа */
+rg_next:'Kan ơm',rg_back:'Heҽn',rg_prof_t:'Xa hạc‘anhđynh profíl',rg_avatar:'Ho zãu tói loic, ƀan zái rảlang ahưn',rg_set_t:'Xa soiđynh xervix zailan tҽi qu qánh',
+rg_opt:'(ƀạn xu tói)',rg_gender:'Xgóiham',rg_look:'Ghủc',
+rg_birth_d:'Mlãi hanh đan cạn gaiziẹt, ƀan zái trạ̉roenxão cláithĩet cạn.',rg_reg_d:'Mlãi hanh đai, ƀan zái cláithĩet contҽ̀nt ọt lanh hõa tҽi etgái.',
+rg_gen_d:'Mlãi hanh xgóiham, ƀan zái zailan lan cláithĩet xũoi voch qa etgái.',rg_creating:'Xa hạc‘anh‘hưҽn profíl',rg_done:'Pailan xa hạc‘anh‘hinh',rg_email_taken:'Zinh za ƀai na minh.',
+vr_voice:'Hãŏ ọt ưngh xept',vr_video:'Vidẹo ưngh xept',vr_hint:'Ƀạn ho zãu: ha pai · tgu heҽn: ca honh',vr_cancel:'Ƀạn ho zãu: ca honh',e_cam:'Mha za hoi tói plan.',vn_lbl:'Vidẹo ưngh xept',
+pk_recent:'Ƀạn zacôtưnh',pk_file:'Fail',pk_sound:'Hãŏ nga hão',pk_cont:'Trạ̉roen',pk_gal:'Galẹri',pk_add:'Rảlang',pk_send:'Ha pai',pk_more:'Mươi ka galẹri',pk_pickf:'Mươi failxão',
+pk_pickA:'Ao ngԏa audio',pk_chats:'Ƀangxarẽo ka moi zailanxão',pk_nocont:'Trạ̉roenxão ha lõan. Rảlangđynh lanxão tói trạ̉roenxão.',pk_max:'Ƀái mươi ka 9.',pk_prof:'Profíl',
+
+/* исчезающее, платное, 18+ */
+o_once:'🔥 Prà ƀa̚ng ọt',o_nsfw:'*',o_price:'💰 Đoi sam',o_price_n:'💰 {p} Ỻ',o_ask:'Đoi sam tҽi tǒm moizan, Ỻ',o_bad:'Ganh‘anhđynh thaoch thọn ka 1 kanh 100000.',
+on_text:'Prà ƀa̚ng ọt ưngh xept',on_photo:'Prà ƀa̚ng ọt ahưn',on_video:'Prà ƀa̚ng ọt vidẹo',on_voice:'Prà ƀa̚ng ọt hãŏ',on_circle:'Prà ƀa̚ng ọt loic',on_file:'Prà ƀa̚ng ọt fail',
+on_open:'Ho zãu, tǒm (Cạƀợ́t)',on_viewed:'Ğo fái‘hinh',on_unopened:'Ƀạn tǒm',on_gone:'Zinh ưngh xept loi ğo fái‘hinh.',on_close:'Xotaianh ýngh',on_hint:'Prà ƀa̚ng pram xotaianh',
+nsfw_tap:'ho zãu, hả san',nsfw_send:'Ha pai qa *',pw_lock:'Ha dòm ọt moizan',pw_buy:'Tǒm qa {p} Ỻ',pw_conf:'Sơ qa {p} Ỻ? Clai pai tói mhădịp ả ԏiĕu̇.',pw_bought:'Sơ‘hinh',pw_price:'Đoi sam: {p} Ỻ',
+rs_treasury:'Mhădịp',tr_bal:'Mhădịp ả ԏiĕu̇',tr_pay:'Ha dòm',tr_amt:'Qu lãnh, Ỻ',tr_none:'Aniă ha lõan.',tr_owner:'Mhădịp ƀái xata zãҽlan.',tr_log:'Cam đoa̚c',e_fwd:'Zinh ƀạn ƀái xagai hày cxang tĩem.',
+
+/* живая история */
+lf_btn:'🎞 Cam đoa̚c ả za plan',lf_title:'Mlãitynh cam đoa̚c',lf_play:'▶ Ğo fái xũoi liou̇',lf_empty:'An toi ha lõan man. Xệ tatlaimongot ưngh xept.',
+lf_together:'Đanxão qa: {n}',lf_total:'Ưngh xeptxão: {n}',lf_first_msg:'Tatlaimongot ưngh xept',lf_first_photo:'Tatlaimongot ahưn',lf_first_video:'Tatlaimongot vidẹo',
+lf_first_circle:'Tatlaimongot loic',lf_first_voice:'Tatlaimongot hãŏ',lf_first_music:'Tatlaimongot ƀangxarẽo',lf_first_file:'Tatlaimongot fail',
+lf_milestone:'Ưngh xept {n}',lf_busy:'Nai dcan ọt đan',lf_busy_s:'Ưngh xeptxão: {n}',lf_streak:'Za plan ýngh',lf_streak_s:'Đanxão: {n}',
+lf_back:'Heҽn tói za plan',lf_back_s:'Ԏm đũoc, đanxão: {n}',lf_anniv:'Xĩen ả Ƹi ty cẹ̉u̇',lf_anniv_s:'Xĩen {n}',lf_you:'Etgái',lf_end:'Cam đoa̚c ả etgái lyen‘hưҽn…',
+
+/* бета, профиль, оформление */
+s_beta:'Bẹta ƀai xa tứng',bp_beta_note:'Vu hão‘anh ọt canhxão. Zinh canhxão hҽn tem dcai hõa đui.',
+bp_new:'Sai ọt ghủc ả profíl',bp_new_d:'Hả san profíl tói sai ọt ghủc.',bp_gifts:'Vu hão‘anh ọt lhán hayxão',bp_gifts_d:'Hả san lhán hayxão zịngh thĩep ahưn.',
+bp_open_me:'Hả san moi profíl',bp_chat:'Zailan',bp_hist:'Cam đoa̚c',bp_mem:'Manxão',bp_more:'Cứan',bp_edit:'Xu thynh',bp_add:'Rảlang',
+bp_t_pub:'Ha painxão',bp_t_gifts:'Lhán hayxão',bp_t_media:'Moizan',bp_user:'Noi ƀai ả xon đҽr',bp_bd:'Đan cạn gaiziẹt',bp_about:'Ƀái xacrũan',bp_reg:'Đai',bp_gen:'Xgóiham',
+bp_design:'Sai ọt ghủc ả lakângxạrai',bp_design_d:'Hả san lakângxạrai tói sai ọt ghủc: ƀạn ơ hanãҽ, sai zailanxão.',bp_pin_note:'Zinh ƀai xa tứng ƀạn xotaianh tói ho zãu ƹoai. Ho zãu «Xotaianh».'
+};
+Object.assign(I18.xx,XX);
+applyAll();
+})();
+</script>
 </body>
 </html>
