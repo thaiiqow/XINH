@@ -4661,5 +4661,228 @@ showProfile=function(){_sp.apply(this,arguments);const ok=isDM(peer);bt.classLis
 $('hav').onclick=$('hnm').onclick=showProfile;
 })();
 </script>
+<!-- ===== БЕТА-НАСТРОЙКИ (10 нажатий на «Чаты») + НОВЫЙ ВИД ПРОФИЛЯ: вставьте в САМЫЙ КОНЕЦ index.html, прямо перед </body> (после блока «Живая история общения») ===== -->
+<style>
+/* тумблер */
+input.tg{-webkit-appearance:none;appearance:none;width:54px;height:32px;padding:0;flex:none;border-radius:999px;position:relative;cursor:pointer;
+ background:var(--gl2);border:1px solid var(--gb);transition:background .3s ease,border-color .3s ease}
+input.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+input.tg:checked{background:var(--ac);border-color:var(--ac)}
+input.tg:checked::after{transform:translateX(22px)}
+
+/* новый профиль */
+#npv{position:fixed;inset:0;z-index:19;overflow-y:auto;overflow-x:hidden;background:var(--bg);color:var(--tx);-webkit-overflow-scrolling:touch}
+#npv .npw{position:relative;min-height:100%;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+#npv .npbg{position:absolute;left:0;right:0;top:0;height:680px;pointer-events:none;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 58%,#000) 0,color-mix(in srgb,var(--ac) 40%,#000) 52%,transparent 100%)}
+#npv .npbar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px 0}
+#npv .npbar button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;font-weight:700}
+#npv .npbk{width:52px;height:52px;padding:0;font-size:28px;line-height:1;display:grid;place-items:center}
+#npv .npe{padding:14px 24px;font-size:17px}
+#npv .nph{position:relative;width:176px;height:176px;margin:22px auto 0}
+#npv .npa{width:176px;height:176px;font-size:64px;border:2px solid rgba(255,255,255,.55);box-shadow:0 0 0 5px rgba(255,255,255,.1),0 10px 40px rgba(0,0,0,.4)}
+#npv .npbb{position:absolute;border-radius:50%;display:grid;place-items:center;pointer-events:none;
+ background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.6),rgba(255,255,255,.08) 40%,rgba(130,200,255,.2) 72%,rgba(255,255,255,.3));
+ border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 0 18px rgba(255,255,255,.3),0 6px 22px rgba(0,0,0,.3)}
+#npv .npbb img{width:58%;height:58%;object-fit:contain}
+#npv .npn{position:relative;margin:18px 16px 0;text-align:center;font-size:34px;font-weight:800;line-height:1.15;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35);overflow-wrap:anywhere}
+#npv .npn .vb svg{width:26px;height:26px}
+#npv .nps{position:relative;text-align:center;font-size:18px;margin-top:6px;color:rgba(255,255,255,.72)}
+#npv .npm{position:relative;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);margin:16px auto 0;padding:9px 18px;border-radius:999px;
+ background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.32);color:#fff;font-weight:600}
+#npv .npm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#npv .npm span{opacity:.7;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#npv .npas{position:relative;display:flex;gap:6px;margin:22px 10px 0}
+#npv .npa1{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+#npv .npa1 button{width:64px;height:64px;padding:0;font-size:25px;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff}
+#npv .npa1 span{font-size:13px;color:#fff;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#npv .npc{position:relative;margin:24px 14px 0;padding:6px 20px;border-radius:30px;background:color-mix(in srgb,var(--tx) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--tx) 8%,transparent)}
+#npv .npr{padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--tx) 12%,transparent)}
+#npv .npr:last-child{border-bottom:0}
+#npv .npl{font-size:15px;color:var(--mt)}
+#npv .npd{font-size:20px;margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}
+#npv .npd.lnk{color:var(--act);cursor:pointer}
+#npv .npt{position:relative;display:flex;gap:4px;padding:4px;margin:26px 14px 0;border-radius:999px;background:color-mix(in srgb,var(--tx) 8%,var(--bg));border:1px solid color-mix(in srgb,var(--tx) 10%,transparent)}
+#npv .npt button{flex:1;padding:12px 6px;font-size:16px;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:transparent;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#npv .npt button.on{background:color-mix(in srgb,var(--tx) 14%,var(--bg))}
+#npv .npg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:14px}
+#npv .npt1{position:relative;aspect-ratio:3/4;overflow:hidden;display:block;padding:0;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--gl)}
+#npv .npt1 img,#npv .npt1 video{width:100%;height:100%;object-fit:cover;display:block;max-width:none;max-height:none;border-radius:0;pointer-events:none}
+#npv .npt1.gf{display:grid;place-items:center;font-size:44px;aspect-ratio:1}
+#npv .npt1 i{position:absolute;left:6px;bottom:4px;font-size:11px;font-style:normal;color:#fff;text-shadow:0 0 4px #000,0 0 8px #000}
+#npv .npe0{position:relative;text-align:center;color:var(--mt);padding:30px 0}
+@media(prefers-reduced-motion:no-preference){
+#npv:not(.hide){animation:ax-fade .3s ease}
+#npv .nph,#npv .npn,#npv .nps,#npv .npm,#npv .npas,#npv .npc,#npv .npt{animation:ax-rise .5s cubic-bezier(.22,.9,.3,1) backwards}
+#npv .npn{animation-delay:.05s}#npv .nps{animation-delay:.09s}#npv .npm{animation-delay:.12s}#npv .npas{animation-delay:.16s}#npv .npc{animation-delay:.2s}#npv .npt{animation-delay:.24s}
+#npv .npbb{animation:npfloat 5s ease-in-out infinite}
+@keyframes npfloat{50%{transform:translate(4px,-10px)}}
+}
+</style>
+<script>
+(()=>{
+/* ---------- переводы ---------- */
+const RU={s_beta:'Бета-настройки',bp_beta_note:'Тестовые функции. Они могут меняться или работать нестабильно.',
+ bp_new:'Новый вид профиля',bp_new_d:'Профиль открывается в новом оформлении: крупное фото, кнопки действий, вкладки.',
+ bp_gifts:'Тестовые подарки',bp_gifts_d:'Показывать пробные подарки около аватарки. Настоящие подарки добавим позже.',
+ bp_open_me:'Показать мой профиль',bp_chat:'Чат',bp_hist:'История',bp_mem:'Воспоминания',bp_more:'Ещё',bp_edit:'Изм.',bp_add:'Добавить',
+ bp_t_pub:'Публикации',bp_t_gifts:'Подарки',bp_t_media:'Медиа',
+ bp_user:'Имя пользователя',bp_bd:'День рождения',bp_about:'О себе',bp_reg:'Страна',bp_gen:'Пол'};
+const EN={s_beta:'Beta settings',bp_beta_note:'Test features. They may change or be unstable.',
+ bp_new:'New profile look',bp_new_d:'The profile opens in a new layout: large photo, action buttons, tabs.',
+ bp_gifts:'Test gifts',bp_gifts_d:'Show sample gifts floating around the avatar. Real gifts will be added later.',
+ bp_open_me:'Show my profile',bp_chat:'Chat',bp_hist:'History',bp_mem:'Memories',bp_more:'More',bp_edit:'Edit',bp_add:'Add',
+ bp_t_pub:'Posts',bp_t_gifts:'Gifts',bp_t_media:'Media',
+ bp_user:'Username',bp_bd:'Birthday',bp_about:'About me',bp_reg:'Country',bp_gen:'Gender'};
+/* Ландайский (по словарю и правилам) */
+const XX={s_beta:'Bẹta ƀai xa tứng',
+ bp_beta_note:'Vu hão‘anh ọt canhxão. Zinh canhxão hҽn tem dcai hõa đui.',
+ bp_new:'Sai ọt ghủc ả profíl',bp_new_d:'Hả san profíl tói sai ọt ghủc.',
+ bp_gifts:'Vu hão‘anh ọt lhán hayxão',bp_gifts_d:'Hả san lhán hayxão zịngh thĩep ahưn.',
+ bp_open_me:'Hả san moi profíl',bp_chat:'Zailan',bp_hist:'Cam đoa̚c',bp_mem:'Manxão',bp_more:'Cứan',bp_edit:'Xu thynh',bp_add:'Rảlang',
+ bp_t_pub:'Ha painxão',bp_t_gifts:'Lhán hayxão',bp_t_media:'Moizan',
+ bp_user:'Noi ƀai ả xon đҽr',bp_bd:'Đan cạn gaiziẹt',bp_about:'Ƀái xacrũan',bp_reg:'Đai',bp_gen:'Xgóiham'};
+Object.assign(I18.ru,RU);Object.assign(I18.en,EN);Object.assign(I18.xx,XX);
+['nr','be','bg','sr'].forEach(l=>{if(I18[l])Object.assign(I18[l],RU)});
+['vi','zh','ja','de','fr'].forEach(l=>{if(I18[l])Object.assign(I18[l],EN)});
+
+/* ---------- страница бета-настроек ---------- */
+const pgB=H('div',{id:'pg-beta',className:'pg hide'});$('mClose').before(pgB);PG.push('beta');
+const tgl=(key,lbl,desc)=>{const c=H('input',{type:'checkbox',className:'tg',checked:!!S[key]});
+ c.onchange=()=>{S[key]=c.checked;save()};
+ return[H('label',{className:'srow'},H('span',{style:'flex:1',textContent:t(lbl)}),c),desc?H('div',{className:'lbl',textContent:t(desc)}):''] };
+BLD.beta=()=>{pgB.textContent='';
+ pgB.append(H('div',{className:'lbl',textContent:t('bp_beta_note')}),
+  ...tgl('betaProfile','bp_new','bp_new_d'),...tgl('betaGifts','bp_gifts','bp_gifts_d'),
+  H('button',{type:'button',className:'solid',textContent:t('bp_open_me'),onclick:()=>{$('modal').classList.add('hide');if(prof)openNew(null,true)}}))};
+
+/* ---------- секрет: 10 нажатий на «Чаты» ---------- */
+let taps=0,lastTap=0;
+$('tChats').addEventListener('click',()=>{const n=Date.now();taps=(n-lastTap<1500)?taps+1:1;lastTap=n;
+ if(taps>=10){taps=0;try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}goPage('beta');$('modal').classList.remove('hide')}});
+
+/* ---------- новый профиль ---------- */
+const ov=H('div',{id:'npv',className:'hide'});document.body.append(ov);
+let cur=null,tabK='pub',npA=null;
+const stopA=()=>{if(npA){try{npA.pause()}catch(e){}npA=null}};
+function close(){stopA();ov.classList.add('hide');ov.textContent='';cur=null}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)close()});
+$('back').addEventListener('click',()=>{if(cur)close()});
+
+const MON=['ưng','ėm’angh','ƀa ángh ton','đԏi ángh','xẹp ángh','đong zão','đóng hạp','quoi','goi tẽan','hạ́n dҽm','tõai lạn','ҽnđai'];
+function bdText(s){const p=String(s||'').split('-');if(p.length<3)return'';const m=+p[1]-1,d=+p[2];if(!(m>=0&&m<12&&d>0))return'';
+ if(S.lang==='xx')return d+' tì '+MON[m];
+ return new Date(2000,m,d).toLocaleDateString(loc(),{day:'numeric',month:'long'})}
+const OKU=x=>/^https?:/.test(x||'');
+function mediaOf(id){const out=[];
+ msgs.filter(m=>(m.kind==='image'||m.kind==='video')&&!m.room_id&&!m.comment_of&&!m.once&&!(m.price>0)&&!hid.has(m.id)&&alive(m)&&inDm(m,id)).forEach(m=>{
+  let a=null;try{const x=JSON.parse(m.file_name);if(Array.isArray(x)&&x[0]&&x[0].u)a=x}catch(e){}
+  (a||[{u:m.file_url,k:m.kind}]).forEach(x=>{if(OKU(x.u))out.push(x)})});
+ return out.reverse()}
+const pad=n=>String(n).padStart(2,'0');
+
+function drawTab(box,u){box.textContent='';
+ if(tabK==='pub'){const l=(window.XS&&window.XS.prof)?window.XS.prof(u.id):[];
+  if(!l.length){box.append(H('div',{className:'npe0',textContent:t('pv_none')}));return}
+  const g=H('div',{className:'npg'});
+  l.map((s,i)=>[s,i]).reverse().forEach(([s,i])=>{const d=new Date(s.created_at),
+   e=s.kind==='video'?H('video',{src:s.file_url+'#t=0.1',preload:'metadata',muted:true,playsInline:true}):H('img',{src:s.file_url,alt:'',loading:'lazy'});
+   g.append(H('button',{type:'button',className:'npt1',onclick:()=>window.XS.open(l,i)},e,H('i',{textContent:(s.kind==='video'?'▶ ':'')+pad(d.getDate())+'.'+pad(d.getMonth()+1)})))});
+  box.append(g);return}
+ if(tabK==='gifts'){let l=[];try{l=(window.XGIFTS&&window.XGIFTS.list&&window.XGIFTS.list(u.id))||[]}catch(e){}
+  if(!l.length&&S.betaGifts)l=[{e:'🎁'},{e:'🧸'},{e:'💎'},{e:'🌹'},{e:'🎉'},{e:'⭐️'}];
+  if(!l.length){box.append(H('div',{className:'npe0',textContent:t('pv_none')}));return}
+  const g=H('div',{className:'npg'});
+  l.forEach(x=>g.append(H('div',{className:'npt1 gf'},x.url?H('img',{src:x.url,alt:'',style:'width:60%;height:60%;object-fit:contain'}):H('span',{textContent:x.e||'🎁'}))));
+  box.append(g);return}
+ const l=mediaOf(u.id);
+ if(!l.length){box.append(H('div',{className:'npe0',textContent:t('pv_none')}));return}
+ const g=H('div',{className:'npg'});
+ l.forEach(x=>g.append(H('a',{className:'npt1',href:x.u,target:'_blank',rel:'noopener'},
+  x.k==='video'?H('video',{src:x.u+'#t=0.1',preload:'metadata',muted:true,playsInline:true}):H('img',{src:x.u,alt:'',loading:'lazy'}))));
+ box.append(g)}
+
+function render(){if(!cur)return;
+ const isMe=cur.me,u=isMe?{...prof,id:me.id,email:me.email}:cur.u;ov.textContent='';
+
+ /* верх: назад + изменить */
+ let ed;
+ if(isMe)ed=H('button',{type:'button',className:'npe',textContent:t('bp_edit'),onclick:()=>{close();goPage('profile');$('modal').classList.remove('hide');$('pEdit').click()}});
+ else if(u.id in conts)ed=H('button',{type:'button',className:'npe',textContent:t('bp_edit'),onclick:async()=>{const a=prompt(t('alias'),conts[u.id]||u.display_name);if(a===null)return;await addContact(u,a.trim());render()}});
+ else ed=H('button',{type:'button',className:'npe',textContent:t('bp_add'),onclick:async()=>{await addContact(u,'');render()}});
+ const top=H('div',{className:'npbar'},H('button',{type:'button',className:'npbk',textContent:'‹',onclick:close}),ed);
+
+ /* аватар и летающие подарки */
+ const av=H('div',{className:'av npa'});setAv(av,u);
+ const hero=H('div',{className:'nph'},av);
+ const P=[{s:70,st:'right:-18%;top:2%'},{s:118,st:'left:-32%;bottom:-16%'},{s:54,st:'right:-27%;bottom:18%'}];
+ let g=[];try{g=(window.XGIFTS&&window.XGIFTS.list&&window.XGIFTS.list(u.id))||[]}catch(e){}
+ if(!g.length&&S.betaGifts)g=[{e:'🎁'},{e:'🧸'},{e:'💎'}];
+ g.slice(0,3).forEach((x,i)=>{const b=H('div',{className:'npbb'});
+  b.style.cssText='width:'+P[i].s+'px;height:'+P[i].s+'px;'+P[i].st+';animation-delay:'+(-i*1.6)+'s';
+  if(x.url)b.append(H('img',{src:x.url,alt:''}));else{b.textContent=x.e||'🎁';b.style.fontSize=Math.round(P[i].s*.45)+'px'}
+  hero.append(b)});
+
+ const nm=H('div',{className:'npn'},H('span',{textContent:dn(u)}));if(u.verified)nm.append(vb());
+ const st=H('div',{className:'nps',textContent:isMe?t('online'):seenText(u)});
+
+ /* музыка профиля */
+ let mu='';
+ if(u.music_url){const url=String(u.music_url).split('#cover=')[0],nme=u.music_name||'',k=nme.indexOf(' - '),ti=k>0?nme.slice(k+3):nme,ar=k>0?nme.slice(0,k):'';
+  const ic=H('span',{textContent:'♪',style:'opacity:1;font-size:18px'});
+  mu=H('button',{type:'button',className:'npm',onclick:()=>{
+   if(npA&&npA.src===new URL(url,location.href).href&&!npA.paused){npA.pause();ic.textContent='♪';return}
+   stopA();npA=new Audio(url);npA.onended=()=>{ic.textContent='♪'};npA.play().then(()=>{ic.textContent='❚❚'}).catch(()=>{})}},
+   ic,H('b',{textContent:ti||'—'}),ar?H('span',{textContent:'- '+ar}):'')}
+
+ /* кнопки действий (остальные функции берём из старого профиля) */
+ let acts='';
+ if(!isMe){
+  const pvc=$('pview').firstElementChild,find=p=>[...pvc.children].find(b=>b.tagName==='BUTTON'&&b.textContent.trim().startsWith(p));
+  const A=(ic,lbl,fn)=>H('div',{className:'npa1'},H('button',{type:'button',textContent:ic,onclick:fn}),H('span',{textContent:lbl}));
+  const row=[A('✉️',t('bp_chat'),close)],h=find('🎞'),m=find('✨'),bl=blocked.has(u.id);
+  if(h)row.push(A('🎞',t('bp_hist'),()=>h.click()));
+  if(m)row.push(A('✨',t('bp_mem'),()=>m.click()));
+  row.push(A(bl?'🔓':'🚫',t(bl?'unblock':'block'),()=>$('vBlock').click()));
+  row.push(A('⋯',t('bp_more'),()=>_sp.apply(null)));
+  acts=H('div',{className:'npas'},...row)}
+
+ /* карточка с данными */
+ const rows=[];
+ if(u.username)rows.push([t('bp_user'),'@'+u.username,1]);
+ if(isMe&&u.email)rows.push([t('pv_email'),u.email]);
+ const bd=bdText(u.birthdate);if(bd)rows.push([t('bp_bd'),bd]);
+ const gd={m:t('g_m'),f:t('g_f'),o:t('g_o')}[u.gender];if(gd)rows.push([t('bp_gen'),gd]);
+ const rg=regName(u.region);if(rg)rows.push([t('bp_reg'),rg]);
+ if(u.about)rows.push([t('bp_about'),u.about]);
+ let card='';
+ if(rows.length)card=H('div',{className:'npc'},rows.map(([l,v,lk])=>{
+  const d=H('div',{className:'npd'+(lk?' lnk':''),textContent:v});
+  if(lk)d.onclick=()=>{const link=location.origin+location.pathname+'?u='+u.username;try{navigator.clipboard&&navigator.clipboard.writeText(link);toast(null,t('copied'))}catch(e){}};
+  return H('div',{className:'npr'},H('div',{className:'npl',textContent:l}),d)}));
+
+ /* вкладки */
+ const body=H('div',{className:'npw2',style:'position:relative'});
+ const tabs=H('div',{className:'npt'});
+ [['pub','bp_t_pub'],['gifts','bp_t_gifts'],['media','bp_t_media']].forEach(([k,l])=>{
+  const b=H('button',{type:'button',className:k===tabK?'on':'',textContent:t(l),onclick:()=>{tabK=k;[...tabs.children].forEach((x,i)=>x.classList.toggle('on',['pub','gifts','media'][i]===k));drawTab(body,u)}});tabs.append(b)});
+ drawTab(body,u);
+
+ ov.append(H('div',{className:'npw'},H('div',{className:'npbg'}),top,hero,nm,st,mu,acts,card,tabs,body));
+ ov.classList.remove('hide')}
+
+function openNew(u,isMe){cur={u,me:!!isMe};tabK='pub';render();ov.scrollTop=0}
+
+/* ---------- подмена профиля, когда включено ---------- */
+const _sp=showProfile;
+showProfile=function(){
+ if(S.betaProfile&&peer&&!peer.room&&!peer.cloud&&!peer.bot&&!peer.ubot&&!peer.preview){
+  _sp.apply(this,arguments);          /* собираем старый профиль (его кнопки используем) */
+  $('pview').classList.add('hide');    /* но не показываем */
+  openNew(peer,false);return}
+ return _sp.apply(this,arguments)};
+$('hav').onclick=$('hnm').onclick=showProfile;
+})();
+</script>
 </body>
 </html>
