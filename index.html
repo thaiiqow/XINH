@@ -5104,5 +5104,281 @@ Object.assign(I18.xx,XX);
 applyAll();
 })();
 </script>
+<!-- ===== БЕТА: LIQUID GLASS (новое стекло, нижняя панель, иконки вместо эмодзи).
+     Вставьте в САМЫЙ КОНЕЦ index.html, прямо перед </body> (после всех остальных блоков).
+     Включается: бета-настройки (10 нажатий на «Чаты» или «Настройки → Бета») → «Liquid Glass». ===== -->
+<style>
+/* ---------- ИКОНКИ вместо эмодзи (меняют цвет вместе с темой) ---------- */
+.gi{display:inline-block;position:relative;flex:none;width:1.2em;height:1.2em;vertical-align:-.22em;font-style:normal;background:currentColor;
+ -webkit-mask:var(--g) center/contain no-repeat;mask:var(--g) center/contain no-repeat;-webkit-user-select:none;user-select:none}
+.gi .gt{position:absolute;width:0;height:0;overflow:hidden;opacity:0;font-size:0}
+
+/* ---------- ПЕРЕМЕННЫЕ СТЕКЛА ---------- */
+html[data-glass]{
+ --gg:linear-gradient(135deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.18) 100%);
+ --gt:rgba(255,255,255,.055);
+ --ge:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.8),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 0 16px rgba(255,255,255,.07);
+ --gd:0 8px 22px rgba(0,0,0,.34);
+ --gbf:blur(12px) saturate(200%) brightness(1.1);
+ --gbd:rgba(255,255,255,.3);
+ --gin:rgba(0,0,0,.34)}
+html[data-glass][data-mode=light]{
+ --gg:linear-gradient(135deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.4) 40%,rgba(255,255,255,.25) 62%,rgba(255,255,255,.8) 100%);
+ --gt:rgba(255,255,255,.4);
+ --ge:inset 1.5px 1.5px 1px -.5px #fff,inset -1.5px -1.5px 1px -.5px rgba(0,0,0,.14),inset 0 0 0 1px rgba(255,255,255,.7),inset 0 0 16px rgba(255,255,255,.5);
+ --gd:0 8px 22px rgba(40,50,90,.2);
+ --gbd:rgba(255,255,255,.9);
+ --gin:rgba(255,255,255,.75)}
+
+/* ---------- ВСЕ КНОПКИ: жидкое стекло ---------- */
+html[data-glass] :where(button:not(.sw,.link,.swb,.stt,.npt1,.tl,.gd-tab,.rec,.x2)){
+ background-color:var(--gt)!important;background-image:var(--gg)!important;
+ -webkit-backdrop-filter:var(--gbf)!important;backdrop-filter:var(--gbf)!important;
+ border:1px solid var(--gbd)!important;box-shadow:var(--ge),var(--gd)!important;
+ text-shadow:0 1px 6px rgba(0,0,0,.18)}
+html[data-glass][data-mode=light] :where(button:not(.sw,.link,.swb,.stt,.npt1,.tl,.gd-tab,.rec,.x2)){text-shadow:none}
+/* нажатие: стекло «набухает» и преломляет свет */
+html[data-glass] :where(button:not(.sw,.link,.swb,.stt,.npt1,.tl,.gd-tab,.rec,.x2)):active{
+ transform:scale(1.08);
+ background-image:var(--gg),radial-gradient(circle at 30% 25%,rgba(150,210,255,.4),transparent 55%),radial-gradient(circle at 75% 80%,rgba(255,170,220,.32),transparent 55%)!important;
+ box-shadow:var(--ge),inset 4px 4px 10px rgba(130,200,255,.3),inset -4px -4px 10px rgba(255,150,210,.26),0 12px 30px rgba(0,0,0,.4)!important}
+/* акцентные */
+html[data-glass] button.solid,html[data-glass] #bNew{
+ background-color:color-mix(in srgb,var(--ac) 80%,transparent)!important;
+ background-image:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,.05) 45%,rgba(255,255,255,.26))!important;
+ border-color:color-mix(in srgb,var(--ac) 60%,#fff)!important;color:#000!important;text-shadow:none;
+ box-shadow:var(--ge),0 8px 24px color-mix(in srgb,var(--ac) 45%,transparent)!important}
+/* включённые (выбранные) */
+html[data-glass] button.on:not(.sw,.gd-tab){background-color:color-mix(in srgb,var(--ac) 32%,transparent)!important;border-color:var(--ac)!important}
+/* сегменты и вкладки внутри своих «таблеток» остаются прозрачными */
+html[data-glass] :is(#segMode,.seg2,#pks .tb,#npv .npt,.tabs2) button:not(.on){background:transparent!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-glass] :is(#segMode,.seg2,#pks .tb,#npv .npt) button.on{box-shadow:var(--ge)!important;border:0!important}
+html[data-glass] .srow{background-color:var(--gt);background-image:var(--gg);box-shadow:var(--ge);border-color:var(--gbd);-webkit-backdrop-filter:var(--gbf);backdrop-filter:var(--gbf)}
+html[data-glass] .swb{background-image:var(--gg);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+
+/* ---------- верх: убираем шестерёнку, перестраиваем строку поиска ---------- */
+html[data-glass] #gear2{display:none!important}
+html[data-glass] .tabs2{display:none!important}
+html[data-glass] #side{position:relative}
+html[data-glass] #list{padding-bottom:130px}
+html[data-glass] .srch{justify-content:flex-end;margin:0 14px 10px}
+html[data-glass] .srch #bNew,html[data-glass] .srch #bStory{width:44px;height:44px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center;font-size:20px}
+
+/* ---------- НИЖНЯЯ ПАНЕЛЬ ---------- */
+#gdock{position:absolute;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom) + var(--kb,0px));z-index:6}
+#gdock::before{content:"";position:absolute;left:-12px;right:-12px;bottom:calc(-10px - env(safe-area-inset-bottom) - var(--kb,0px));height:170%;z-index:-1;pointer-events:none;
+ background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 88%,transparent) 65%)}
+#gdock .gd-row{display:flex;gap:10px;align-items:center}
+#gdock.s .gd-main{display:none}
+#gdock:not(.s) .gd-sb{display:none}
+html[data-glass] :is(.gd-pill,.gd-sf){background-color:var(--gt);background-image:var(--gg);border:1px solid var(--gbd);
+ box-shadow:var(--ge),0 14px 36px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(20px) saturate(210%) brightness(1.1);backdrop-filter:blur(20px) saturate(210%) brightness(1.1)}
+.gd-pill{flex:1;position:relative;display:flex;padding:5px;border-radius:999px;touch-action:pan-y;min-width:0}
+.gd-ind{position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:999px;pointer-events:none;background:var(--gin);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.12);
+ transition:transform .5s cubic-bezier(.34,1.4,.64,1),width .4s ease,background .25s,box-shadow .25s}
+.gd-ind.lens{transform-origin:center;background:rgba(255,255,255,.1);
+ -webkit-backdrop-filter:blur(1.5px) saturate(260%) brightness(1.3) contrast(1.15);backdrop-filter:blur(1.5px) saturate(260%) brightness(1.3) contrast(1.15);
+ box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 4px 4px 10px rgba(120,190,255,.4),inset -4px -4px 10px rgba(255,150,205,.34),0 10px 30px rgba(0,0,0,.45)}
+html[data-glass] #gdock .gd-tab{flex:1;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;
+ padding:9px 2px 8px;border:0!important;border-radius:999px;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ color:var(--tx);font-size:12px;font-weight:700;letter-spacing:0;text-shadow:none}
+html[data-glass] #gdock .gd-tab.on{color:var(--act)}
+html[data-glass] #gdock .gd-tab svg{width:28px;height:28px;pointer-events:none}
+html[data-glass] #gdock .gd-tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.gd-b{position:absolute;top:2px;left:calc(50% + 6px);min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ff453a;color:#fff;font:700 13px/22px -apple-system,sans-serif;text-align:center;font-style:normal;
+ box-shadow:0 2px 8px rgba(255,69,58,.5);pointer-events:none}
+.gd-b.hide{display:none}
+html[data-glass] #gdock .gd-circ{width:62px;height:62px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--tx)}
+html[data-glass] #gdock .gd-circ svg{width:26px;height:26px;pointer-events:none}
+.gd-sf{flex:1;position:relative;height:56px;display:flex;align-items:center;border-radius:999px;min-width:0}
+.gd-sf>svg{position:absolute;left:18px;width:22px;height:22px;opacity:.75;pointer-events:none}
+html[data-glass] #gdock #search{margin:0;width:100%;height:56px;padding:0 16px 0 52px;border-radius:999px;background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(prefers-reduced-motion:no-preference){#gdock{animation:ax-rise .45s cubic-bezier(.22,.9,.3,1)}}
+</style>
+<script>
+(()=>{
+/* ---------- переводы ---------- */
+const RU={bp_glass:'Liquid Glass (новое стекло)',bp_glass_d:'Все кнопки в стиле жидкого стекла, нижняя панель (Контакты · Чаты · Настройки · Поиск) и значки вместо эмодзи интерфейса. Реакции и смайлики остаются.'};
+const EN={bp_glass:'Liquid Glass',bp_glass_d:'All buttons in liquid glass style, a bottom bar (Contacts · Chats · Settings · Search) and icons instead of interface emoji. Reactions and smileys stay.'};
+const XX={bp_glass:'Liquid Glass',bp_glass_d:'Amơu̇ hy tưnhxão tói ơ hanãҽ ọt ghủc, cạtr haƀam ả lakângxạrai ý zom ƀịt tói emou̇ƹai ả lakângxạrai. Rakaxão ý emou̇ƹai lyen.'};
+Object.assign(I18.ru,RU);Object.assign(I18.en,EN);Object.assign(I18.xx,XX);
+['nr','be','bg','sr'].forEach(l=>{if(I18[l])Object.assign(I18[l],RU)});
+['vi','zh','ja','de','fr'].forEach(l=>{if(I18[l])Object.assign(I18[l],EN)});
+
+/* ---------- набор иконок (контур, 24×24) ---------- */
+const ICO={
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2l1.5 2.500 2.900-.6.900 2.800 2.700 1.300-.9 2.800L21 12l-1.900 1.900.9 2.800-2.700 1.300-.9 2.800-2.900-.6L12 22l-1.500-2.500-2.900.6-.9-2.800-2.700-1.300.9-2.800L3 12l1.900-1.900-.9-2.800 2.700-1.300.9-2.800 2.900.6z"/>',
+clip:'<path d="M21 11.500l-8.600 8.600a5.500 5.500 0 01-7.800-7.800l8.600-8.600a3.700 3.700 0 015.200 5.200l-8.600 8.600a1.800 1.800 0 01-2.600-2.600l7.900-7.900"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+video:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/>',
+image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.800"/><path d="M4 18l5-5 4 4 3-3 5 5"/>',
+camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+link:'<path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3A4 4 0 0011 18.700l1-1"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+users:'<circle cx="9" cy="8" r="3.500"/><path d="M2 20a7 7 0 0114 0M16 4.500a3.500 3.500 0 010 7M18 14a6 6 0 013 6"/>',
+folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+laptop:'<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/>',
+bell:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',
+belloff:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4M3 3l18 18"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+unlock:'<rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V8a4 4 0 017.500-2"/>',
+palette:'<path d="M12 3a9 9 0 100 18c1.500 0 2-1 1.500-2.200-.6-1.300.2-2.800 1.700-2.800H18a3 3 0 003-3c0-5-4-10-9-10z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.500" r="1"/><circle cx="16" cy="10" r="1"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/>',
+pin:'<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v8"/>',
+mappin:'<path d="M12 21s7-6.200 7-11.500A7 7 0 005 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
+book:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+pencil:'<path d="M4 20l1-4L16 5a2.100 2.100 0 013 3L8 19z"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>',
+ban:'<circle cx="12" cy="12" r="9"/><path d="M5.600 5.600l12.800 12.800"/>',
+sparkle:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 10h5M3 14h5M16 10h5M16 14h5"/>',
+cake:'<path d="M4 20h16v-6a2 2 0 00-2-2H6a2 2 0 00-2 2zM4 16c2 1.500 3 1.500 4 0 1 1.500 3 1.500 4 0 1 1.500 3 1.500 4 0M12 12V8M12 5.500V6"/>',
+box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',
+outbox:'<path d="M4 14v6h16v-6M12 15V4M8 8l4-4 4 4"/>',
+check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/>',
+tick:'<path d="M5 12.500l4.500 4.500L19 7"/>',
+broom:'<path d="M14 3l-5 8M6 12l-3 9 9-3 3-6M6 12l6 6"/>',
+cloud:'<path d="M7 18a4.500 4.500 0 01-.5-9A6 6 0 0118 10a4 4 0 010 8z"/>',
+music:'<path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>',
+file:'<path d="M6 3h8l5 5v13H6zM14 3v5h5"/>',
+flame:'<path d="M12 21c4 0 7-2.700 7-6.500 0-3-2-5-3-7-1 2-2 2.500-3 2.500 0-3-1-5.500-3-7.500 0 4-5 6-5 12 0 3.800 3 6.500 7 6.500z"/>',
+coin:'<circle cx="12" cy="12" r="9"/><path d="M14.500 9.500c-.5-1-1.500-1.500-2.500-1.500-1.500 0-2.500.8-2.500 2s1 1.700 2.500 2 2.500.8 2.500 2-1 2-2.500 2c-1 0-2-.5-2.500-1.500M12 6v2M12 16v2"/>',
+circle:'<circle cx="12" cy="12" r="8"/>',
+bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+party:'<path d="M4 20l4-12 8 8zM14 5l1 2M18 9l2 1M17 4v.5M20 14v.5"/>',
+hand:'<path d="M3 12l4-4 4 2 3-2 4 4-5 6-3-1-4 2z"/>',
+chat:'<path d="M4 5h16v11H10l-4 4v-4H4z"/>',
+chat2:'<path d="M4 5h12a2 2 0 012 2v6a2 2 0 01-2 2h-6l-4 3v-3H4a2 2 0 01-2-2V7a2 2 0 012-2zM20 9a2 2 0 012 2v6a2 2 0 01-2 2h-1v3l-3-3h-3"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+noentry:'<circle cx="12" cy="12" r="9"/><path d="M7 12h10"/>',
+shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14a4.500 4.500 0 008 0M9 9.500v.5M15 9.500v.5"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+play:'<path d="M8 5l12 7-12 7z" fill="#000"/>',
+pause:'<path d="M8 5v14M16 5v14" stroke-width="3.500"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+left:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+right:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+chl:'<path d="M15 5l-7 7 7 7"/>',
+chr:'<path d="M9 5l7 7-7 7"/>',
+chd:'<path d="M5 9l7 7 7-7"/>',
+dots:'<circle cx="5" cy="12" r="1.500" fill="#000"/><circle cx="12" cy="12" r="1.500" fill="#000"/><circle cx="19" cy="12" r="1.500" fill="#000"/>',
+reply:'<path d="M10 8L4 13l6 5M4 13h10a6 6 0 016 6"/>',
+fwd:'<path d="M14 8l6 5-6 5M20 13H10a6 6 0 00-6 6"/>',
+eyeoff:'<path d="M3 12s4-7 9-7 9 7 9 7-4 7-9 7-9-7-9-7zM3 3l18 18"/>',
+code:'<path d="M8 4c-2 0-3 1-3 3v2c0 1-1 2-2 3 1 1 2 2 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1 1 2 2 3-1 1-2 2-2 3v2c0 2-1 3-3 3"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+robot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14v.5M15 14v.5"/><circle cx="12" cy="3.500" r="1"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'};
+
+/* эмодзи / символы интерфейса → иконка (смайлики-реакции сюда не входят) */
+const MAP={'⚙':'gear','📎':'clip','🎤':'mic','🎥':'video','🖼':'image','🔗':'link','{ }':'code','👤':'user','👥':'users','🗂':'folder','💻':'laptop','🔔':'bell','🔕':'belloff','🔒':'lock','🔓':'unlock','🎨':'palette','ℹ':'info','📌':'pin','📍':'mappin','📷':'camera','📖':'book','🗑':'trash','✏':'pencil','✎':'pencil','✉':'mail','🚫':'ban','✨':'sparkle','🎞':'film','🎂':'cake','📦':'box','📤':'outbox','✅':'check','🧹':'broom','☁':'cloud','🎵':'music','♪':'music','📄':'file','🔥':'flame','💰':'coin','⭕':'circle','⚡':'bolt','🎯':'target','🎉':'party','🤝':'hand','💬':'chat','🕘':'clock','⛔':'noentry','🛡':'shield','🔑':'key','😀':'smile','🌐':'globe','▶':'play','❚❚':'pause','✕':'x','×':'x','＋':'plus','←':'left','→':'right','‹':'chl','›':'chr','⌄':'chd','⋯':'dots','↩':'reply','↪':'fwd','✓':'tick','▒':'eyeoff','📅':'cal','🤖':'robot'};
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const KEYS=Object.keys(MAP).sort((a,b)=>b.length-a.length).map(esc).join('|');
+const LEAD=new RegExp('^\\s*(?:(?:'+KEYS+')\\uFE0F?\\s*)+'),ONE=new RegExp('('+KEYS+')(\\uFE0F?)','g');
+const urlCache={};
+const svgStr=n=>"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>"+ICO[n]+"</svg>";
+const maskUrl=n=>urlCache[n]||(urlCache[n]='url("data:image/svg+xml,'+encodeURIComponent(svgStr(n))+'")');
+function svgEl(n,sz){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');
+ s.setAttribute('stroke-width','2');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');if(sz){s.setAttribute('width',sz);s.setAttribute('height',sz)}s.innerHTML=ICO[n];return s}
+
+/* где менять нельзя: пользовательский текст, реакции, подарки */
+const SKIP='.m,.rx,.qr,.egrid,#rpg,#sReact,.sta,.nm,.sb,#hnm,#hsb,.npn,.npd,.quote,.who,.cap,#cmtList,.fq,.sto,.stc,.fcap,.ot,#vName,#vInfo,#pvName,#pvInfo,.ptxt,.gf,.npbb,.lti .q,.lti .w,input,textarea,select,option,script,style,.gt,.gd-b';
+const ALLOW='.onc,.vnote,.pwo,.prb,.mp,.alb,.nsov,.m>a,.cp,.cx,.bkb';
+function okNode(el){if(!el)return false;if(el.closest(ALLOW))return true;return !el.closest(SKIP)}
+function convText(tn){
+ const el=tn.parentElement;if(!el||!okNode(el))return;
+ const s=tn.nodeValue,m=LEAD.exec(s);if(!m)return;
+ const run=m[0],frag=document.createDocumentFragment();let last=0,r;ONE.lastIndex=0;
+ while((r=ONE.exec(run))){if(r.index>last)frag.append(run.slice(last,r.index));
+  const i=document.createElement('i');i.className='gi';i.style.setProperty('--g',maskUrl(MAP[r[1]]));
+  const g=document.createElement('span');g.className='gt';g.textContent=r[0];i.append(g);frag.append(i);last=r.index+r[0].length}
+ if(last<run.length)frag.append(run.slice(last));
+ const rest=s.slice(run.length);if(rest)frag.append(rest);
+ tn.replaceWith(frag)}
+function walk(n){if(!n||!n.isConnected)return;
+ if(n.nodeType===3){convText(n);return}
+ if(n.nodeType!==1)return;
+ const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),l=[];let x;while((x=w.nextNode()))l.push(x);l.forEach(convText)}
+
+/* ---------- слежение за DOM ---------- */
+const OPTS={childList:true,subtree:true,characterData:true},Q=new Set();let raf=0,mo=null;
+function startObs(){if(mo)return;mo=new MutationObserver(rs=>{rs.forEach(r=>{if(r.type==='characterData')Q.add(r.target);else r.addedNodes.forEach(n=>Q.add(n))});
+  if(raf)return;raf=requestAnimationFrame(()=>{raf=0;mo.disconnect();const l=[...Q];Q.clear();l.forEach(walk);mo.takeRecords();mo.observe(document.body,OPTS)})});
+ mo.observe(document.body,OPTS);walk(document.body)}
+function stopObs(){if(mo){mo.disconnect();mo=null}Q.clear();
+ document.querySelectorAll('.gi').forEach(i=>i.replaceWith(document.createTextNode(i.textContent)))}
+
+/* ---------- нижняя панель ---------- */
+let dock=null,pill,ind,TABS=[],badge,sBtn,xBtn,sfWrap,iv=0,active=false,lastIdx=-1,lastW=0,sup=false;
+const modalOpen=()=>{const m=$('modal');return !m.classList.contains('hide')&&!m.classList.contains('pin')};
+const curIdx=()=>modalOpen()?2:(typeof tab!=='undefined'&&tab==='cont')?0:1;
+function place(){if(!pill||!TABS[0]||!pill.offsetWidth)return;const i=curIdx(),b=TABS[i];
+ TABS.forEach((x,k)=>x.classList.toggle('on',k===i));
+ ind.style.width=b.offsetWidth+'px';ind.style.transform='translateX('+b.offsetLeft+'px)';lastIdx=i;lastW=pill.offsetWidth}
+function act(i){
+ if(i<2&&!$('modal').classList.contains('pin'))$('modal').classList.add('hide');
+ if(i===0)$('tCont').click();else if(i===1)$('tChats').click();else if(!modalOpen())$('gear2').click();
+ setTimeout(place,30)}
+function mkDock(){
+ dock=H('div',{id:'gdock'});pill=H('div',{className:'gd-pill'});ind=H('i',{className:'gd-ind'});pill.append(ind);
+ TABS=[['users','contacts'],['chat2','chats'],['gear','settings']].map(([ic,k],i)=>{
+  const sp=H('span',{textContent:t(k)}),b=H('button',{type:'button',className:'gd-tab'},svgEl(ic),sp);b._s=sp;b._k=k;b.onclick=()=>{if(sup)return;act(i)};pill.append(b);return b});
+ badge=H('i',{className:'gd-b hide'});TABS[1].append(badge);
+ sBtn=H('button',{type:'button',className:'gd-circ'},svgEl('search'));sBtn.setAttribute('aria-label','Search');
+ sBtn.onclick=()=>{dock.classList.add('s');setTimeout(()=>$('search').focus(),60)};
+ xBtn=H('button',{type:'button',className:'gd-circ'},svgEl('x'));xBtn.setAttribute('aria-label','Close');
+ xBtn.onclick=()=>{const s=$('search');s.value='';s.dispatchEvent(new Event('input'));s.blur();dock.classList.remove('s')};
+ sfWrap=H('div',{className:'gd-sf'},svgEl('search'));
+ dock.append(H('div',{className:'gd-row gd-main'},pill,sBtn),H('div',{className:'gd-row gd-sb'},sfWrap,xBtn));
+ /* перетаскивание «линзы» */
+ let sx=0,pid=null,drag=false;
+ const idxAt=x=>{const r=pill.getBoundingClientRect();let best=0,bd=1e9;TABS.forEach((b,k)=>{const c=r.left+b.offsetLeft+b.offsetWidth/2,d=Math.abs(c-x);if(d<bd){bd=d;best=k}});return best};
+ pill.addEventListener('pointerdown',e=>{if(!e.target.closest('.gd-tab'))return;sx=e.clientX;pid=e.pointerId;drag=false;ind.classList.add('lens')});
+ pill.addEventListener('pointermove',e=>{if(pid!==e.pointerId)return;
+  if(!drag&&Math.abs(e.clientX-sx)>6){drag=true;try{pill.setPointerCapture(pid)}catch(_){}ind.style.transition='width .3s ease,background .25s,box-shadow .25s'}
+  if(drag){const r=pill.getBoundingClientRect(),w=ind.offsetWidth,x=Math.max(5,Math.min(r.width-5-w,e.clientX-r.left-w/2));ind.style.transform='translateX('+x+'px)'}});
+ const end=e=>{if(pid!==e.pointerId)return;pid=null;ind.classList.remove('lens');ind.style.transition='';
+  if(drag){drag=false;sup=true;setTimeout(()=>sup=false,80);const i=idxAt(e.clientX);if(i!==curIdx())act(i);else place()}};
+ pill.addEventListener('pointerup',end);pill.addEventListener('pointercancel',end);
+ /* клавиатура iOS */
+ if(window.visualViewport){const f=()=>{const v=visualViewport;dock.style.setProperty('--kb',Math.max(0,innerHeight-v.height-v.offsetTop)+'px')};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f)}
+ addEventListener('resize',()=>setTimeout(place,50))}
+function poll(){if(!dock)return;
+ TABS.forEach(b=>{const x=t(b._k);if(b._s.textContent!==x)b._s.textContent=x});
+ const n=(typeof unread!=='undefined')?unread.size:0;badge.textContent=n>99?'99+':n;badge.classList.toggle('hide',!n);
+ if(curIdx()!==lastIdx||pill.offsetWidth!==lastW)place()}
+
+/* ---------- включение / выключение ---------- */
+function on(){
+ document.documentElement.dataset.glass='1';
+ if(!dock)mkDock();
+ $('side').append(dock);
+ const sr=document.querySelector('.srch');sfWrap.append($('search'));if(sr)sr.insertBefore($('bNew'),$('bStory'));
+ startObs();clearInterval(iv);iv=setInterval(poll,350);setTimeout(()=>{place();poll()},50)}
+function off(){
+ delete document.documentElement.dataset.glass;
+ clearInterval(iv);iv=0;
+ const sr=document.querySelector('.srch');if(sr)sr.prepend($('search'));const t2=document.querySelector('.tabs2');if(t2)t2.append($('bNew'));
+ if(dock){dock.classList.remove('s');dock.remove()}
+ stopObs();lastIdx=-1}
+function sync(){const want=!!S.betaGlass;if(want===active)return;active=want;want?on():off()}
+
+const _a=applyAll;
+applyAll=function(){const r=_a.apply(this,arguments);try{sync()}catch(e){console.error(e)}return r};
+
+/* тумблер в бета-настройках */
+const _b=BLD.beta;
+BLD.beta=()=>{_b();const pg=$('pg-beta'),c=H('input',{type:'checkbox',className:'tg',checked:!!S.betaGlass});
+ c.onchange=()=>{S.betaGlass=c.checked;save();sync()};
+ pg.prepend(H('label',{className:'srow'},H('span',{style:'flex:1',textContent:t('bp_glass')}),c),H('div',{className:'lbl',textContent:t('bp_glass_d')}))};
+sync();
+})();
+</script>
 </body>
 </html>
