@@ -5735,5 +5735,192 @@ if(npv)new MutationObserver(()=>{const r=npv.querySelector('.npas');if(!r||r.que
 loadCat();
 })();
 </script>
+<!-- ===== LIQUID GLASS КАК В LANMAP (бета). Вставьте в САМЫЙ КОНЕЦ index.html, прямо перед </body> (после всех остальных блоков).
+     Включается: бета-настройки (10 нажатий на «Чаты») → «Liquid Glass (как в Lanmap)». ===== -->
+<script>
+(()=>{
+/* ---------- переводы ---------- */
+const RU={bp_lg:'Liquid Glass (как в Lanmap)',bp_lg_d:'Стекло из Lanmap: размытие 22px, светящаяся кромка, пятно света под пальцем, нижняя панель с «линзой» (Контакты · Чаты · Настройки). Включение отключает старый Liquid Glass.'};
+const EN={bp_lg:'Liquid Glass (Lanmap style)',bp_lg_d:'Glass from Lanmap: 22px blur, glowing edge, light spot under the finger, bottom bar with a “lens” (Contacts · Chats · Settings). Turning it on turns off the old Liquid Glass.'};
+Object.assign(I18.ru,RU);Object.assign(I18.en,EN);
+['xx','nr','be','bg','sr'].forEach(l=>{if(I18[l])Object.assign(I18[l],RU)});
+['vi','zh','ja','de','fr'].forEach(l=>{if(I18[l])Object.assign(I18[l],EN)});
+
+/* ---------- стили (копия .glass из Lanmap) ---------- */
+const G='.top,#head,#form,#rbar,#pin,#mbar,.card,.toast,.srow,.prow,.pfx,.gvc,#gsd .sh,#pks .sh';
+const B='button:not(.sw,.link,.swb,.stt,.npt1,.tl,.x2,.cp,.clr,.solid,.em,.rx,.cx,.sti,.tg,.lgtab,.gst,.gbg,.rec,#bNew):not(:is(#segMode,.seg2,.tabs2,#cats,#pks .tb,#npv .npt,#fmt,.gtabs,.qr,.egrid,.gls-g,.stg,.npg,.alb,.gvh) button)';
+const SOL='button.solid,#bNew';
+const css=`
+html[data-lg]{
+ --lg-bg:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),rgba(24,28,34,.46);
+ --lg-sh:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 14px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.38),0 2px 6px rgba(0,0,0,.25);
+ --lg-bf:blur(22px) saturate(1.9) brightness(1.08);
+ --lg-ring:linear-gradient(140deg,rgba(255,255,255,.55),rgba(255,255,255,.05) 35%,rgba(255,255,255,.04) 65%,rgba(255,255,255,.28));
+ --lg-glow:rgba(255,255,255,.30);
+ --lg-lens:rgba(4,7,11,.45)}
+html[data-lg][data-mode=light]{
+ --lg-bg:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.45) 45%,rgba(255,255,255,.6)),rgba(255,255,255,.5);
+ --lg-sh:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.06),inset 0 0 14px rgba(255,255,255,.4),0 10px 30px rgba(40,50,90,.18),0 2px 6px rgba(40,50,90,.1);
+ --lg-ring:linear-gradient(140deg,rgba(255,255,255,1),rgba(255,255,255,.2) 35%,rgba(255,255,255,.15) 65%,rgba(255,255,255,.8));
+ --lg-glow:rgba(255,255,255,.7);
+ --lg-lens:rgba(0,0,0,.09)}
+
+html[data-lg] :is(${G},${B}),html[data-lg] .m:not(.st):not(.vn){
+ background:var(--lg-bg)!important;
+ -webkit-backdrop-filter:var(--lg-bf)!important;backdrop-filter:var(--lg-bf)!important;
+ box-shadow:var(--lg-sh)!important;border-color:transparent!important}
+html[data-lg] .m.me:not(.st):not(.vn){
+ background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 58%,transparent),color-mix(in srgb,var(--ac) 24%,transparent))!important}
+html[data-lg] .m:not(.st):not(.vn){border:0!important}
+html[data-lg] :where(${G},${B}){position:relative}
+
+/* кромка и пятно света */
+html[data-lg] :is(${G},${B},#lgbar)::before{
+ content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:4;
+ background:var(--lg-ring);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+html[data-lg] :is(${G},${B},#lgbar)::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .4s;
+ background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),var(--lg-glow),rgba(255,255,255,0) 55%)}
+html[data-lg] .lg-p::after{opacity:1;transition-duration:.12s}
+
+/* акцентные кнопки */
+html[data-lg] :is(${SOL}){
+ background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 92%,#fff),color-mix(in srgb,var(--ac) 76%,#000))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 18px color-mix(in srgb,var(--ac) 35%,transparent)!important;
+ border-color:transparent!important;color:#000!important}
+
+/* поля ввода */
+html[data-lg] :is(input:not([type=checkbox],[type=range],[type=file],[type=color],[type=radio]),select,textarea.ta,#pAbout):not(.pfx input,#form textarea){
+ background:var(--lg-bg)!important;-webkit-backdrop-filter:var(--lg-bf)!important;backdrop-filter:var(--lg-bf)!important;
+ box-shadow:var(--lg-sh)!important;border-color:transparent!important}
+html[data-lg] .pfx input,html[data-lg] #form #txt{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* верх: поиск и «+» */
+html[data-lg] #gear2,html[data-lg] .tabs2{display:none!important}
+html[data-lg] #side{position:relative}
+html[data-lg] #list{padding-bottom:112px}
+html[data-lg] .srch{justify-content:flex-end}
+html[data-lg] .srch #bNew,html[data-lg] .srch #bStory{width:44px;height:44px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center;font-size:20px}
+
+/* ---------- нижний таб-бар с линзой (как в Lanmap) ---------- */
+#lgbar{position:absolute;z-index:6;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
+ max-width:440px;margin:0 auto;height:66px;border-radius:33px;touch-action:none;user-select:none;-webkit-user-select:none;
+ background:var(--lg-bg);-webkit-backdrop-filter:var(--lg-bf);backdrop-filter:var(--lg-bf);box-shadow:var(--lg-sh)}
+.lgt{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;padding:0 4px;z-index:1}
+#lgA{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 var(--a,0px),transparent var(--a,0px),transparent var(--b,0px),#000 var(--b,0px));
+ mask-image:linear-gradient(90deg,#000 0,#000 var(--a,0px),transparent var(--a,0px),transparent var(--b,0px),#000 var(--b,0px))}
+.lgtab{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ font-size:11px;font-weight:600;letter-spacing:-.1px;white-space:nowrap;color:var(--tx)}
+.lgtab svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lgtab span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.lgb{position:absolute;top:6px;left:calc(50% + 6px);min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff453a;color:#fff;
+ font:700 12px/20px -apple-system,sans-serif;text-align:center;font-style:normal;box-shadow:0 2px 8px rgba(255,69,58,.5);pointer-events:none}
+.lgb.hide{display:none}
+#lgL{position:absolute;left:0;top:4px;bottom:4px;border-radius:999px;overflow:hidden;z-index:2;will-change:transform;
+ background:var(--lg-lens);box-shadow:inset 0 1px 2px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.10),0 0 0 .5px rgba(255,255,255,.08);
+ transition:background .3s,box-shadow .3s}
+#lgL .lgt{top:-4px;bottom:-4px;right:auto}
+#lgL .lgtab{color:var(--ac)}
+#lgL .lgtab svg{fill:color-mix(in srgb,var(--ac) 30%,transparent)}
+#lgL::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;opacity:0;transition:opacity .25s;
+ background:conic-gradient(from 210deg,#ff5fa2,#ffd36a,#7dffb5,#5fd0ff,#b08cff,#ff5fa2);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+#lgbar.pressed #lgL{background:rgba(255,255,255,.07);
+ box-shadow:inset 3px 0 8px -3px rgba(255,70,130,.65),inset -3px 0 8px -3px rgba(60,210,255,.65),inset 0 2px 6px -2px rgba(255,255,255,.55),inset 0 -2px 6px -2px rgba(120,255,170,.35),0 8px 24px rgba(0,0,0,.35)}
+#lgbar.pressed #lgL::after{opacity:.75}
+`;
+const st=document.createElement('style');st.id='lg-css';st.textContent=css;document.head.append(st);
+
+/* ---------- пятно света под пальцем ---------- */
+const GSEL=G+','+B;let glowEl=null;
+const glow=(el,e)=>{const r=el.getBoundingClientRect();el.style.setProperty('--gx',(e.clientX-r.left)+'px');el.style.setProperty('--gy',(e.clientY-r.top)+'px')};
+document.addEventListener('pointerdown',e=>{
+ if(!document.documentElement.dataset.lg)return;
+ const g=e.target.closest&&e.target.closest(GSEL+',#lgbar');if(!g)return;
+ glowEl=g;g.classList.add('lg-p');glow(g,e)},true);
+document.addEventListener('pointermove',e=>{if(glowEl)glow(glowEl,e)});
+const rel=()=>{if(glowEl)glowEl.classList.remove('lg-p');glowEl=null};
+document.addEventListener('pointerup',rel,true);document.addEventListener('pointercancel',rel,true);
+
+/* ---------- нижняя панель ---------- */
+const PAD=4,N=3,TABS=[
+ ['contacts','<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0114 0M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013 6"/>'],
+ ['chats','<path d="M4 5h12a2 2 0 012 2v6a2 2 0 01-2 2h-6l-4 3v-3H4a2 2 0 01-2-2V7a2 2 0 012-2zM20 9a2 2 0 012 2v6a2 2 0 01-2 2h-1v3l-3-3h-3"/>'],
+ ['settings','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>']];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+let bar=null,tA,tB,lens,badges=[],active=false,iv=0;
+let barW=0,tw=0,x=0,v=0,target=0,sc=1,sv=0,pressed=false,raf=0,last=0,lastPx=0,lastIdx=-1;
+
+const modalOpen=()=>{const m=$('modal');return !m.classList.contains('hide')&&!m.classList.contains('pin')};
+const curIdx=()=>modalOpen()?2:(typeof tab!=='undefined'&&tab==='cont')?0:1;
+function act(i){
+ if(i<2&&!$('modal').classList.contains('pin'))$('modal').classList.add('hide');
+ if(i===0)$('tCont').click();else if(i===1)$('tChats').click();else if(!modalOpen())$('gear2').click()}
+
+function fillTabs(box){box.textContent='';
+ TABS.forEach(([k,p],i)=>{const d=H('div',{className:'lgtab'});d.innerHTML='<svg viewBox="0 0 24 24">'+p+'</svg><span></span>';
+  d.dataset.k=k;if(i===1){const b=H('i',{className:'lgb hide'});d.append(b);badges.push(b)}box.append(d)})}
+function labels(){bar.querySelectorAll('.lgtab').forEach(d=>{const s=d.querySelector('span'),l=t(d.dataset.k);if(s.textContent!==l)s.textContent=l})}
+
+const render=()=>{
+ const sx=sc*(1+Math.min(Math.abs(v)/4000,.15)),sy=sc*(1-Math.min(Math.abs(v)/8000,.07));
+ lens.style.transform='translate3d('+x+'px,0,0) scale('+sx+','+sy+')';
+ tB.style.transform='translate3d('+(-x)+'px,0,0)';
+ const c=x+tw/2,h=tw*sx/2;tA.style.setProperty('--a',(c-h)+'px');tA.style.setProperty('--b',(c+h)+'px')};
+const tick=ts=>{
+ const dt=Math.min(.032,(ts-last)/1000||.016);last=ts;
+ const k=pressed?420:200,d=pressed?36:15;v+=(k*(target-x)-d*v)*dt;x+=v*dt;
+ const s=pressed?1.2:1;sv+=(320*(s-sc)-24*sv)*dt;sc+=sv*dt;render();
+ if(Math.abs(target-x)<.15&&Math.abs(v)<4&&Math.abs(s-sc)<.002&&Math.abs(sv)<.02){x=target;v=0;sc=s;sv=0;render();raf=0;return}
+ raf=requestAnimationFrame(tick)};
+const kick=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
+const layout=()=>{if(!bar)return;barW=bar.clientWidth;if(!barW)return;tw=(barW-PAD*2)/N;
+ lens.style.width=tw+'px';tB.style.width=barW+'px';
+ if(!pressed){x=target=PAD+curIdx()*tw;lastIdx=curIdx()}render()};
+const moveTo=e=>{const r=bar.getBoundingClientRect();lastPx=e.clientX-r.left;target=clamp(lastPx-tw/2,PAD-6,barW-PAD-tw+6)};
+
+function mk(){
+ bar=H('div',{id:'lgbar'});tA=H('div',{id:'lgA',className:'lgt'});tB=H('div',{className:'lgt'});lens=H('div',{id:'lgL'},tB);
+ fillTabs(tA);fillTabs(tB);bar.append(tA,lens);
+ bar.addEventListener('pointerdown',e=>{bar.setPointerCapture(e.pointerId);pressed=true;bar.classList.add('pressed');moveTo(e);kick()});
+ bar.addEventListener('pointermove',e=>{if(pressed){moveTo(e);kick()}});
+ const end=()=>{if(!pressed)return;pressed=false;bar.classList.remove('pressed');
+  const i=clamp(Math.floor((lastPx-PAD)/tw),0,N-1);target=PAD+i*tw;if(i!==curIdx())act(i);lastIdx=i;kick()};
+ bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
+ new ResizeObserver(layout).observe(bar)}
+
+function poll(){if(!bar)return;labels();
+ const n=(typeof unread!=='undefined')?unread.size:0;
+ badges.forEach(b=>{b.textContent=n>99?'99+':n;b.classList.toggle('hide',!n)});
+ if(!pressed&&curIdx()!==lastIdx&&tw){lastIdx=curIdx();target=PAD+lastIdx*tw;kick()}
+ if(S.betaLG&&S.betaGlass){S.betaLG=false;save();sync()}}   /* старый Liquid Glass включили позже — он главнее */
+
+/* ---------- включение / выключение ---------- */
+function on(){
+ document.documentElement.dataset.lg='1';
+ if(!bar)mk();$('side').append(bar);
+ const sr=document.querySelector('.srch');if(sr&&$('bNew'))sr.insertBefore($('bNew'),$('bStory'));
+ clearInterval(iv);iv=setInterval(poll,350);
+ setTimeout(()=>{layout();poll()},60)}
+function off(){
+ delete document.documentElement.dataset.lg;clearInterval(iv);iv=0;
+ const t2=document.querySelector('.tabs2');if(t2&&$('bNew')&&$('bNew').parentNode!==t2)t2.append($('bNew'));
+ if(bar)bar.remove();lastIdx=-1}
+function sync(){const want=!!S.betaLG;if(want===active)return;active=want;want?on():off()}
+
+const _a=applyAll;
+applyAll=function(){const r=_a.apply(this,arguments);try{sync()}catch(e){console.error(e)}return r};
+
+/* ---------- тумблер в бета-настройках ---------- */
+const _b=BLD.beta;
+BLD.beta=()=>{_b();const pg=$('pg-beta'),c=H('input',{type:'checkbox',className:'tg',checked:!!S.betaLG});
+ c.onchange=()=>{S.betaLG=c.checked;if(c.checked)S.betaGlass=false;save();applyAll()};
+ pg.prepend(H('label',{className:'srow'},H('span',{style:'flex:1',textContent:t('bp_lg')}),c),H('div',{className:'lbl',textContent:t('bp_lg_d')}))};
+sync();
+})();
+</script>
 </body>
 </html>
